@@ -1,41 +1,60 @@
-# --- Environnement et secrets locaux ---
+# --- Environnement virtuel et secrets locaux ---
 .env
 .venv/
+venv/
 Autre/
 
-# --- Caches Python ---
+# --- Caches Python et outils de test ---
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# --- PyInstaller & builds ---
+# --- Packaging & builds ---
 build/
 dist/
+*.egg-info/
 *.spec
 
-# --- Données brutes et télémétrie locale ---
-*.json
-.coverage
-logs_benign/
-logs_malware/
-
-# --- Échantillons et binaires lourds ---
+# --- Données SandMare (Échantillons, Logs Sysmon, Séquences) ---
+samples/
 samples_benign/
 samples_malware/
+logs/
+logs_benign/
+logs_malware/
+sequence/
+temp_extracted/
 *.exe
+*.zip
 
-# --- Fichiers d'environnement VM & outils tiers ---
+# --- Environnement VMware & outils tiers ---
 Sysmon/
 Windows11_Client_x64*
 *.iso
 *.vmdk
 *.ova
+*.vmem
+*.vmsd
+*.vmss
 
-# --- Fichiers bureautiques et médias perso ---
+# --- Médias et documents locaux ---
 *.pdf
 *.jpg
-samples_benign/
-sandmare.egg-info/
-*.exe
 *.png
-# Attention : on ne met PAS *.txt ici pour ne pas bloquer requirements.txt
+*_digest.txt
+
+Add-Content .gitignore "`n*_digest.txt"
+Add-Content .gitignore "`ncode_*.txt"
+# --- Artefacts locaux, IDE et exports ---
+.vscode/
+artifacts_unigram/
+code_*.txt
+*_report.json
+*_report.txt
+diagnostic_*.txt
+
+artifacts/

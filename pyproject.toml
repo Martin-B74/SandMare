@@ -5,28 +5,52 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sandmare"
 version = "0.1.0"
-description = "Analyse de logiciel malveillant : approche dynamique et apprentissage automatique"
+description = "Analyse dynamique de logiciels malveillants par sandbox VMware et Deep Learning"
+readme = "README.md"
+requires-python = ">=3.10"
 dependencies = [
-    "python-dotenv>=1.0.0",
-    "tensorflow>=2.15.0",
+    "numpy>=1.26,<3.0",
+    "python-dotenv>=1.0,<2.0",
+    "evtx>=0.8.0"
 ]
 
 [project.optional-dependencies]
+ml = [
+    "tensorflow>=2.15.0",
+]
+collect = [
+    "requests>=2.31.0",
+]
 dev = [
     "pytest>=8.0",
     "pytest-cov>=4.1",
     "black>=24.0",
     "ruff>=0.3",
+    "pre-commit>=3.6",
 ]
+all = [
+    "sandmare[ml,collect,dev]",
+]
+
+[tool.setuptools.packages.find]
+include = ["sandmare*"]
 
 [tool.black]
 line-length = 88
+target-version = ["py311"]
 
 [tool.ruff]
 line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-v"
 
-[tool.setuptools]
-packages = ["sandmare"]
+[tool.coverage.run]
+branch = true
+source = ["sandmare"]

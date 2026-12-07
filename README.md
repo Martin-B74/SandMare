@@ -1,23 +1,85 @@
 # SandMare
+Analyse dynamique de logiciels malveillants assistée par Deep Learning
 
-SandMare est un outil d'analyse dynamique de logiciels malveillants intégrant un modèle d'apprentissage automatique[cite: 138]. Il capture les appels systèmes (API Win32 et Native) dans une Sandbox VMware et utilise le Deep Learning (réseaux récurrents) pour repérer les séquences d'exécution malveillantes[cite: 138].
+## Introduction
+SandMare est une plateforme d'analyse dynamique de logiciels malveillants intégrant un modèle d'apprentissage profond (Deep Learning).
+
+Le système orchestre l'exécution de binaires suspects au sein d'une sandbox VMware complètement isolée et capture les événements système Windows via Sysmon. Les flux d'événements bruts sont ensuite transformés en séquences chronologiques d'actions, exploitées par un réseau de neurones récurrent à mémoire court/long terme (LSTM) afin d'identifier et classer les comportements malveillants.
+
 
 ## Fonctionnalités
-- Orchestration automatisée de VM VMware pour la détonation de samples.
-- Extraction et parsing des événements Sysmon au format JSON.
-- Nettoyage des données et modélisation par Deep Learning des appels systèmes[cite: 138].
+Composant
+Description
+Orchestration VMware
+Automatisée via l'utilitaire vmrun : restauration d'états propres (snapshots), injection de binaires et récupération sécurisée des journaux d'exécution.
+Parsing & Séquençage Sysmon
+Reconstruction complète de l'arborescence des processus (relations PID/PPID) et conversion des événements JSON en séquences chronologiques exploitables (extract_sequence).
+Modélisation Deep Learning
+Vectorisation des séquences d'appels système et classification binaire (sain / malveillant) propulsée par TensorFlow/Keras (prepare_dataset, build_sequence_model).
+
+
+
+## Architecture du Projet
+sandmare/
+├── sandmare/          # Package Python principal
+│   ├── orchestrator.py  # Gestion des machines virtuelles et exécution
+│   ├── parser.py        # Anonymisation et séquençage des journaux Sysmon
+│   ├── dataset.py       # Traitement des données et vectorisation
+│   └── model.py         # Architecture et entraînement du réseau LSTM
+├── scripts/           # Scripts d'automatisation et outils CLI
+│   ├── run_pipeline.py  # Exécution du workflow global d'analyse
+│   ├── train_demo.py    # Démonstration d'entraînement du modèle
+│   └── collect/         # Scripts auxiliaires de collecte d'échantillons
+└── tests/             # Suite de tests unitaires et d'intégration (Pytest)
+
 
 ## Installation
-1. Clonez le dépôt : `git clone https://github.com/votre-user/sandmare.git`
-2. Installez les dépendances : `pip install .[dev]`
-3. Copiez `.env.example` vers `.env` et remplissez vos chemins/mots de passe VMware.
+1. Cloner le dépôt
+git clone https://github.com/votre-user/sandmare.git
+cd sandmare
+2. Installer le package
+Choisissez l'option d'installation adaptée à votre environnement de travail :
+
+Installation légère (Orchestration, parsing et tests uniquement) :
+
+pip install -e ".[dev]"
+
+Installation complète (Incluant TensorFlow, pipeline ML et outils de collecte) :
+
+pip install -e ".[all]"
+3. Configuration de l'environnement
+Dupliquez le fichier de configuration modèle et ajustez vos variables :
+
+cp .env.example .env
+
+Renseignez dans le fichier .env les éléments suivants :
+
+Chemins d'accès aux exécutables et VMs VMware (vmrun, fichiers .vmx)
+Identifiants d'accès du système invité (Guest OS)
+Clés d'API pour les services tiers
+
 
 ## Utilisation
-```python
-from sandmare import detonate, extract_features
+En tant que bibliothèque Python
+Vous pouvez intégrer directement les modules de SandMare dans vos propres scripts :
 
-# Détoner un échantillon
-detonate("samples/payload_sample.py", duration=30)
+from sandmare import detonate, extract_sequence
 
-# Extraire les features pour le Machine Learning
-features = extract_features("events.json")
+# 1. Détoner un binaire dans la sandbox isolée (durée spécifiée en secondes)
+log_path = detonate("samples/payload_sample.exe", duration=30)
+
+# 2. Extraire la séquence chronologique d'événements Sysmon associés
+sequence = extract_sequence(log_path)
+print(sequence)
+Exécution de la pipeline complète
+Pour lancer la chaîne de traitement automatisée sur l'ensemble de vos ensembles de données (échantillons bénins et malveillants) :
+
+python scripts/run_pipeline.py
+Tests et qualité du code
+Exécutez la suite de tests unitaires avec couverture de code :
+
+pytest --cov=sandmare
+
+Pour vérifier la conformité du code et exécuter les hooks de qualité avant validation :
+
+pre-commit run --all-files

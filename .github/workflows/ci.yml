@@ -1,0 +1,33 @@
+name: CI - Qualité et Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du dépôt
+        uses: actions/checkout@v4
+
+      - name: Configuration de Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installation légère (sans TensorFlow)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Vérification du formatage (Black)
+        run: black --check .
+
+      - name: Analyse statique (Ruff)
+        run: ruff check .
+
+      - name: Exécution des tests unitaires
+        run: pytest --cov=sandmare
